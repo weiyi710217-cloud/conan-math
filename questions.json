@@ -1,180 +1,6 @@
 {
-  "updatedAt": "2026-11-29T11:14:41.754Z",
+  "updatedAt": "2026-11-29T11:16:02.607Z",
   "questions": [
-    {
-      "id": "q_1795943109013_3",
-      "unitId": 1,
-      "unitTitle": "1. 代數的式與運算",
-      "originalQuestion": "B. 綠豆138公斤 , 紅豆45公斤",
-      "photoUrl": "",
-      "similarProblems": [
-        {
-          "question": "沖矢昴破解密碼盒時發現代數線索：若 $x = 11$，則代數式 $6x + 10$ 的值是多少？",
-          "options": [
-            "$56$",
-            "$27$",
-            "$82$",
-            "$76$"
-          ],
-          "answerIndex": 3,
-          "clue": "將 $x = 11$ 代入 $6x + 10$，先算乘法 $6 \\times 11$ 再加上 $10$。",
-          "explanation": "$6 \\times 11 + 10 = 66 + 10 = 76$。",
-          "rightCount": 0,
-          "wrongCount": 0
-        },
-        {
-          "question": "沖矢昴破解密碼盒時發現代數線索：若 $x = 4$，則代數式 $3x + 17$ 的值是多少？",
-          "options": [
-            "$32$",
-            "$-5$",
-            "$24$",
-            "$29$"
-          ],
-          "answerIndex": 3,
-          "clue": "將 $x = 4$ 代入 $3x + 17$，先算乘法 $3 \\times 4$ 再加上 $17$。",
-          "explanation": "$3 \\times 4 + 17 = 12 + 17 = 29$。",
-          "rightCount": 0,
-          "wrongCount": 0
-        }
-      ],
-      "advancedProblems": [
-        {
-          "question": "阿笠博士在現場找到一張方程式紙條：$5(x + 7) = 75$，請幫沖矢昴求出未知數 $x$ 是多少？",
-          "options": [
-            "$8$",
-            "$10$",
-            "$68$",
-            "$15$"
-          ],
-          "answerIndex": 0,
-          "clue": "兩邊先同時除以 $5$，得到 $x + 7 = 15$。",
-          "explanation": "$x + 7 = 75 \\div 5 = 15$，所以 $x = 15 - 7 = 8$。",
-          "rightCount": 0,
-          "wrongCount": 0
-        },
-        {
-          "question": "毛利小五郎在現場找到一張方程式紙條：$4(x + 6) = 68$，請幫沖矢昴求出未知數 $x$ 是多少？",
-          "options": [
-            "$17$",
-            "$62$",
-            "$13$",
-            "$11$"
-          ],
-          "answerIndex": 3,
-          "clue": "兩邊先同時除以 $4$，得到 $x + 6 = 17$。",
-          "explanation": "$x + 6 = 68 \\div 4 = 17$，所以 $x = 17 - 6 = 11$。",
-          "rightCount": 0,
-          "wrongCount": 0
-        }
-      ],
-      "stats": {
-        "right": 0,
-        "wrong": 0
-      },
-      "source": "template",
-      "createdDate": "2026-11-29",
-      "directProblem": {
-        "question": "B. 綠豆138公斤 , 紅豆45公斤",
-        "options": [
-          "$56$",
-          "$27$",
-          "$82$",
-          "$76$"
-        ],
-        "answerIndex": 3,
-        "clue": "將 $x = 11$ 代入 $6x + 10$，先算乘法 $6 \\times 11$ 再加上 $10$。",
-        "explanation": "$6 \\times 11 + 10 = 66 + 10 = 76$。",
-        "rightCount": 0,
-        "wrongCount": 0
-      }
-    },
-    {
-      "id": "q_1795943108919_2",
-      "unitId": 1,
-      "unitTitle": "1. 代數的式與運算",
-      "originalQuestion": "A.- 綠豆153公斤 , 紅豆135公斤",
-      "photoUrl": "",
-      "similarProblems": [
-        {
-          "question": "灰原哀破解密碼盒時發現代數線索：若 $x = 8$，則代數式 $5x + 18$ 的值是多少？",
-          "options": [
-            "$58$",
-            "$22$",
-            "$31$",
-            "$63$"
-          ],
-          "answerIndex": 0,
-          "clue": "將 $x = 8$ 代入 $5x + 18$，先算乘法 $5 \\times 8$ 再加上 $18$。",
-          "explanation": "$5 \\times 8 + 18 = 40 + 18 = 58$。",
-          "rightCount": 0,
-          "wrongCount": 0
-        },
-        {
-          "question": "毛利蘭破解密碼盒時發現代數線索：若 $x = 10$，則代數式 $3x + 14$ 的值是多少？",
-          "options": [
-            "$16$",
-            "$27$",
-            "$44$",
-            "$47$"
-          ],
-          "answerIndex": 2,
-          "clue": "將 $x = 10$ 代入 $3x + 14$，先算乘法 $3 \\times 10$ 再加上 $14$。",
-          "explanation": "$3 \\times 10 + 14 = 30 + 14 = 44$。",
-          "rightCount": 0,
-          "wrongCount": 0
-        }
-      ],
-      "advancedProblems": [
-        {
-          "question": "毛利小五郎在現場找到一張方程式紙條：$5(x + 11) = 115$，請幫灰原哀求出未知數 $x$ 是多少？",
-          "options": [
-            "$14$",
-            "$23$",
-            "$12$",
-            "$104$"
-          ],
-          "answerIndex": 2,
-          "clue": "兩邊先同時除以 $5$，得到 $x + 11 = 23$。",
-          "explanation": "$x + 11 = 115 \\div 5 = 23$，所以 $x = 23 - 11 = 12$。",
-          "rightCount": 0,
-          "wrongCount": 0
-        },
-        {
-          "question": "江戶川柯南在現場找到一張方程式紙條：$5(x + 10) = 90$，請幫毛利蘭求出未知數 $x$ 是多少？",
-          "options": [
-            "$8$",
-            "$10$",
-            "$18$",
-            "$80$"
-          ],
-          "answerIndex": 0,
-          "clue": "兩邊先同時除以 $5$，得到 $x + 10 = 18$。",
-          "explanation": "$x + 10 = 90 \\div 5 = 18$，所以 $x = 18 - 10 = 8$。",
-          "rightCount": 0,
-          "wrongCount": 0
-        }
-      ],
-      "stats": {
-        "right": 0,
-        "wrong": 0
-      },
-      "source": "template",
-      "createdDate": "2026-11-29",
-      "directProblem": {
-        "question": "A.- 綠豆153公斤 , 紅豆135公斤",
-        "options": [
-          "$58$",
-          "$22$",
-          "$31$",
-          "$63$"
-        ],
-        "answerIndex": 0,
-        "clue": "將 $x = 8$ 代入 $5x + 18$，先算乘法 $5 \\times 8$ 再加上 $18$。",
-        "explanation": "$5 \\times 8 + 18 = 40 + 18 = 58$。",
-        "rightCount": 0,
-        "wrongCount": 0
-      }
-    },
     {
       "id": "q_1795943108817_1",
       "unitId": 6,
@@ -250,14 +76,14 @@
       "directProblem": {
         "question": "【 小數進階題 】 雜貨店有綠豆和紅豆各若千公斤。如果每天賣出4.5公斤綠豆和1.5公斤紅豆 , 當紅豆賣完時 , 綠豆還剩18公斤 ; 如果換成每天賣出4.5公斤紅豆和1.5公斤綠豆 , 當紅豆賣完時 , 綠豆還剩138公斤。雜貨店原有綠豆和紅豆各多少公斤 ?",
         "options": [
-          "$12.0$ 平方公分",
-          "$1.20$ 平方公分",
-          "$2.3$ 平方公分",
-          "$0.120$ 平方公分"
+          "綠豆153公斤 , 紅豆135公斤",
+          "綠豆138公斤 , 紅豆45公斤",
+          "綠豆153公斤 , 紅豆45公斤",
+          "綠豆198公斤 , 紅豆60公斤"
         ],
-        "answerIndex": 1,
-        "clue": "小數乘法先當作整數相乘，再看兩個因數共有幾位小數點回小數點。",
-        "explanation": "$1.5 \\times 0.8 = 1.20$ 平方公分。",
+        "answerIndex": 2,
+        "clue": "",
+        "explanation": "",
         "rightCount": 0,
         "wrongCount": 0
       }
