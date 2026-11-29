@@ -32,6 +32,9 @@
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
 
+    <!-- Tesseract.js (離線圖片轉文字備援引擎) -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
     <style>
         /* 柯南主題深藍夜空與磚牆微光背景 */
         body {
@@ -99,7 +102,7 @@
                     <h1 class="text-lg md:text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-amber-200 to-red-400 tracking-wide">
                         名偵探柯南：六升私中數學推理挑戰
                     </h1>
-                    <p class="text-xs text-slate-400" id="weekCycleLabel">紅果短劇時間銀行連動專案 <span class="text-amber-400/80 font-mono ml-1">v3.8</span></p>
+                    <p class="text-xs text-slate-400" id="weekCycleLabel">紅果短劇時間銀行連動專案 <span class="text-amber-400/80 font-mono ml-1">v3.9</span></p>
                 </div>
             </div>
 
@@ -139,8 +142,8 @@
                 <span>📸 家長錯題庫管理 (<span id="tabBankCount">0</span>)</span>
             </button>
             <button id="tabAddBtn" onclick="openAddModal()" class="px-4 py-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center space-x-2 whitespace-nowrap">
-                <i class="fa-solid fa-paste text-emerald-400"></i>
-                <span>➕ 貼上新增錯題</span>
+                <i class="fa-solid fa-file-import text-emerald-400"></i>
+                <span>➕ 新增錯題（圖片轉文字 / 批次貼上）</span>
             </button>
             <button id="tabSettingsBtn" onclick="openSettingsModal()" class="px-4 py-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center space-x-2 whitespace-nowrap">
                 <i class="fa-solid fa-gear text-slate-400"></i>
@@ -266,10 +269,9 @@
                     <div id="quizQuestionText" class="math-rendered text-lg md:text-xl font-medium text-white leading-relaxed bg-slate-950/60 p-5 rounded-xl border border-slate-800">
                         題目加載中...
                     </div>
-                    <!-- 衍生題專屬幾何圖形 / 考卷附圖顯示區 -->
+                    <!-- 衍生題專屬幾何示意圖顯示區 -->
                     <div id="quizProblemDiagramContainer" class="hidden bg-slate-950/85 border border-blue-800/60 rounded-xl p-4 flex flex-col items-center justify-center space-y-2">
                         <div id="quizProblemSvgBox" class="w-full flex justify-center"></div>
-                        <img id="quizProblemFallbackImg" src="" alt="題目附圖" class="hidden max-h-56 rounded-lg border border-slate-700 object-contain bg-white/95 p-1">
                         <span id="quizProblemDiagramCaption" class="text-[11px] text-blue-300 font-bold">📐 偵探現場幾何示意圖</span>
                     </div>
                 </div>
@@ -398,79 +400,103 @@
 
     <!-- ===== 模態框 MODALS ===== -->
 
-    <!-- 1. 新增錯題 Modal（支援純文字貼上 ＋ 幾何圖形附圖上傳） -->
+    <!-- 1. 新增錯題 Modal（方式一：圖片解析轉文字 / 方式二：批次貼上多個題目） -->
     <div id="addModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-conanNavy border border-slate-700 rounded-2xl w-full max-w-2xl p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <h3 class="text-lg font-black text-amber-300 flex items-center space-x-2">
-                    <i class="fa-solid fa-shapes"></i>
-                    <span>新增錯題（支援文字貼上 ＋ 幾何圖形附圖上傳）</span>
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>新增錯題（圖片解析轉文字 ／ 批次貼上多題）</span>
                 </h3>
                 <button onclick="closeAddModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
             </div>
 
-            <!-- 題目文字直接貼上區 -->
-            <div class="space-y-2">
+            <!-- 兩種新增模式切換按鈕 -->
+            <div class="grid grid-cols-2 gap-2.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+                <button type="button" id="addModeImageBtn" onclick="switchAddMode('image')"
+                    class="py-2.5 px-3 rounded-lg text-xs font-black transition flex items-center justify-center space-x-1.5 bg-amber-500 text-slate-950 shadow">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>📷 方式一：圖片解析轉文字</span>
+                </button>
+                <button type="button" id="addModeBatchBtn" onclick="switchAddMode('batch')"
+                    class="py-2.5 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center space-x-1.5 text-slate-400 hover:text-slate-200">
+                    <i class="fa-solid fa-list-ol"></i>
+                    <span>📋 方式二：貼上多個題目</span>
+                </button>
+            </div>
+
+            <!-- 方式一面板：上傳圖片 -> 解析轉換成文字 -->
+            <div id="addImageModePanel" class="space-y-4">
+                <div class="bg-slate-950/85 border border-blue-800/60 rounded-xl p-4 space-y-3">
+                    <div class="text-xs font-black text-blue-300 flex items-center space-x-1.5">
+                        <i class="fa-solid fa-image"></i>
+                        <span>1. 拍攝或上傳考卷照片（系統將自動解析轉換成文字題目）</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400">
+                        上傳後會自動過濾手寫筆跡並辨識出文字（圖片僅供解析，不會直接貼進題庫）；若照片內含多道題目也會一併轉出！
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <input type="file" id="addCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleAddImageOcrUpload(event)">
+                        <input type="file" id="addAlbumInput" accept="image/*" class="hidden" onchange="handleAddImageOcrUpload(event)">
+
+                        <button type="button" onclick="document.getElementById('addCameraInput').click()" class="px-3.5 py-2 bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold text-xs rounded-xl transition flex items-center space-x-1.5">
+                            <i class="fa-solid fa-camera"></i>
+                            <span>📷 拍攝考卷題目</span>
+                        </button>
+                        <button type="button" onclick="document.getElementById('addAlbumInput').click()" class="px-3.5 py-2 bg-blue-600/25 hover:bg-blue-600/45 border border-blue-400/50 text-blue-200 font-bold text-xs rounded-xl transition flex items-center space-x-1.5">
+                            <i class="fa-solid fa-images"></i>
+                            <span>🖼️ 從相簿選擇圖片</span>
+                        </button>
+                        <span class="text-[11px] text-slate-400">（電腦也可直接按 Ctrl+V 貼上截圖）</span>
+                    </div>
+
+                    <div id="addImageOcrPreviewBox" class="hidden bg-slate-900 border border-slate-700 rounded-xl p-3 space-y-2.5">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <img id="addImageOcrPreviewImg" src="" alt="待解析圖片預覽" class="max-h-24 rounded-lg border border-slate-600 bg-white object-contain">
+                                <div id="addImageOcrStatus" class="text-xs text-amber-300 font-bold leading-relaxed">
+                                    ⏳ 正在解析圖片文字...
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-1.5 shrink-0">
+                                <button type="button" onclick="reRunImageToText()" class="px-2.5 py-1 bg-blue-600/40 hover:bg-blue-600/60 text-blue-200 text-xs font-bold rounded-lg">
+                                    🔄 重新解析
+                                </button>
+                                <button type="button" onclick="clearAddImageOcr()" class="px-2.5 py-1 bg-red-950/90 hover:bg-red-900 text-red-300 text-xs font-bold rounded-lg">
+                                    清除圖片
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-slate-300">2. 解析轉換後的題目文字（可自由修改錯字；多題請保留空行分隔）：</label>
+                    <textarea id="addImageParsedInput" rows="4" oninput="onAddTextChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3.5 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-amber-400" placeholder="上傳圖片後，辨識出的題目文字會自動出現在這裡..."></textarea>
+                </div>
+            </div>
+
+            <!-- 方式二面板：批次貼上多個題目 -->
+            <div id="addBatchModePanel" class="hidden space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <label class="block text-xs font-bold text-slate-300">1. 貼上或輸入錯題文字（若有附圖，只需輸入題幹或關鍵字即可）：</label>
+                    <label class="block text-xs font-bold text-slate-300">1. 一次貼上單題或多個題目（可用「空行」或「題號 1. 2. 3.」分隔多題）：</label>
                     <button type="button" onclick="pasteQuestionFromClipboard()" class="bg-blue-600/30 hover:bg-blue-600/50 border border-blue-400/50 text-blue-200 font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5">
                         <i class="fa-solid fa-clipboard"></i>
                         <span>📋 一鍵貼上剪貼簿文字</span>
                     </button>
                 </div>
-                <textarea id="addQuestionInput" rows="3" oninput="onQuestionInputChange()" onpaste="setTimeout(onQuestionInputChange, 30)" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3.5 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-amber-400" placeholder="例如：17. 將一枚公正硬幣投擲兩次，則至少有一次出現正面（人頭）的機率為何？"></textarea>
-                <div id="detectedTopicBanner" class="text-xs text-emerald-400 font-bold flex items-center space-x-1.5">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    <span>貼上題目或選擇幾何單元後，系統會自動生成包含示意圖的 2 類似題與 2 進階題。</span>
-                </div>
+                <textarea id="addBatchQuestionInput" rows="6" oninput="onAddTextChange()" onpaste="setTimeout(onAddTextChange, 30)" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3.5 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-amber-400" placeholder="範例（可一次貼上多題）：&#10;1. 將一枚公正硬幣投擲兩次，則至少有一次出現正面的機率為何？&#10;&#10;2. 晴子從3月3號開始打工，已知3月3號為星期天，那麼4月30號為星期幾呢？"></textarea>
             </div>
 
-            <!-- 幾何圖形 / 考卷附圖上傳區 -->
-            <div class="bg-slate-950/85 border border-blue-800/60 rounded-xl p-4 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <div class="text-xs font-black text-blue-300 flex items-center space-x-1.5">
-                            <i class="fa-solid fa-image"></i>
-                            <span>2. 上傳幾何圖形／考卷附圖（有圖案的題目必用，選填）</span>
-                        </div>
-                        <p class="text-[11px] text-slate-400 mt-0.5">
-                            不再依賴易亂碼的離線文字辨識！附圖會完整保存供對照；若有設定 Gemini API Key，AI 會直接看圖生成全新幾何題與 SVG 圖形。
-                        </p>
-                    </div>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <input type="file" id="addCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleAddDiagramUpload(event)">
-                    <input type="file" id="addAlbumInput" accept="image/*" class="hidden" onchange="handleAddDiagramUpload(event)">
-
-                    <button type="button" onclick="document.getElementById('addCameraInput').click()" class="px-3.5 py-2 bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold text-xs rounded-xl transition flex items-center space-x-1.5">
-                        <i class="fa-solid fa-camera"></i>
-                        <span>📷 拍攝圖形</span>
-                    </button>
-                    <button type="button" onclick="document.getElementById('addAlbumInput').click()" class="px-3.5 py-2 bg-blue-600/25 hover:bg-blue-600/45 border border-blue-400/50 text-blue-200 font-bold text-xs rounded-xl transition flex items-center space-x-1.5">
-                        <i class="fa-solid fa-images"></i>
-                        <span>🖼️ 從相簿選圖</span>
-                    </button>
-                    <span class="text-[11px] text-slate-400">（電腦也可直接按 Ctrl+V 貼上截圖）</span>
-                </div>
-
-                <div id="addDiagramPreviewBox" class="hidden relative bg-slate-900 border border-slate-700 rounded-xl p-3 flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        <img id="addDiagramPreviewImg" src="" alt="附圖預覽" class="max-h-28 rounded-lg border border-slate-600 bg-white object-contain">
-                        <div class="text-xs text-emerald-300 font-bold">
-                            ✅ 已附加錯題圖形！<br>
-                            <span class="text-[11px] text-slate-400 font-normal">系統已自動最佳化壓縮，可隨題庫同步至 GitHub。</span>
-                        </div>
-                    </div>
-                    <button type="button" onclick="clearAddDiagram()" class="px-2.5 py-1.5 bg-red-950/90 hover:bg-red-900 text-red-300 text-xs font-bold rounded-lg">
-                        移除附圖
-                    </button>
-                </div>
+            <!-- 即時題數與題型偵測提示 -->
+            <div id="detectedTopicBanner" class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-xs text-emerald-400 font-bold space-y-1">
+                <div><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>請選擇上方任一方式提供題目，系統將自動拆題並生成對應題組。</div>
             </div>
 
             <!-- 選擇單元 -->
             <div>
-                <label class="block text-xs font-bold text-slate-300 mb-1">3. 對應六升私中 30 大數學主題（有幾何圖形時可在此直接指定單元，如「16. 圓、扇形面積」）：</label>
+                <label class="block text-xs font-bold text-slate-300 mb-1">對應六升私中 30 大數學主題（預設逐題智慧自動判斷，亦可統一指定）：</label>
                 <select id="addUnitSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-amber-400">
                 </select>
             </div>
@@ -868,7 +894,9 @@
         let isClueUnlockedForCurrentQuestion = false;
         let isAnsweringLocked = false;
         let lastQuizWasCorrect = false;
-        let currentAddDiagramDataUrl = "";
+        let currentAddMode = 'image'; // 'image' | 'batch'
+        let currentOcrTempImageDataUrl = "";
+        let currentOcrEnhancedImageDataUrl = "";
 
         function randInt(min, max) {
             return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -2648,25 +2676,15 @@ ${autoUnit ? `請先從下列清單判斷原題單元編號 unitId：${topicList
 
             const diagramBox = document.getElementById("quizProblemDiagramContainer");
             const svgBox = document.getElementById("quizProblemSvgBox");
-            const fallbackImg = document.getElementById("quizProblemFallbackImg");
             const captionEl = document.getElementById("quizProblemDiagramCaption");
 
             if (problem.svgCode) {
                 svgBox.innerHTML = problem.svgCode;
                 svgBox.classList.remove("hidden");
-                fallbackImg.classList.add("hidden");
                 captionEl.innerText = "📐 偵探現場推理示意圖";
-                diagramBox.classList.remove("hidden");
-            } else if (item.photoUrl) {
-                svgBox.innerHTML = "";
-                svgBox.classList.add("hidden");
-                fallbackImg.src = item.photoUrl;
-                fallbackImg.classList.remove("hidden");
-                captionEl.innerText = "🖼️ 原錯題幾何附圖參考（請依題幹最新數據計算）";
                 diagramBox.classList.remove("hidden");
             } else {
                 svgBox.innerHTML = "";
-                fallbackImg.src = "";
                 diagramBox.classList.add("hidden");
             }
 
@@ -2994,12 +3012,6 @@ ${autoUnit ? `請先從下列清單判斷原題單元編號 unitId：${topicList
                         </div>
                     </div>
 
-                    ${item.photoUrl ? `
-                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex items-center gap-3">
-                            <img src="${item.photoUrl}" alt="錯題附圖" class="max-h-24 rounded-lg border border-slate-700 bg-white object-contain">
-                            <span class="text-xs text-blue-300 font-bold">🖼️ 已附帶考卷原圖（小孩作答可同步對照圖形）</span>
-                        </div>
-                    ` : ""}
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         ${renderSubProblemBox(item.id, realIdx, 'similar', 0, item.similarProblems[0], labels)}
                         ${renderSubProblemBox(item.id, realIdx, 'similar', 1, item.similarProblems[1], labels)}
@@ -3032,91 +3044,38 @@ ${autoUnit ? `請先從下列清單判斷原題單元編號 unitId：${topicList
         }
 
         /**
-         * E. 重新產生題組（改走 Gemini 且保留原單元不覆蓋）
+         * 新增錯題 Modal（方式一：圖片解析轉文字 / 方式二：批次貼上多個題目）
          */
-        async function freshVariants(item) {
-            const topic = TOPICS.find(t => t.id === item.unitId) || TOPICS[0];
-            const ai = await callGeminiVariants({
-                qText: item.originalQuestion,
-                topicName: topic.name,
-                photo: item.photoUrl
-            });
-            return ai
-                ? { ...ai, source: "ai" }
-                : { ...generateVariantProblems(item.unitId, item.originalQuestion), source: "template" };
+        function switchAddMode(mode) {
+            currentAddMode = mode;
+            const imgBtn = document.getElementById("addModeImageBtn");
+            const batchBtn = document.getElementById("addModeBatchBtn");
+            const imgPanel = document.getElementById("addImageModePanel");
+            const batchPanel = document.getElementById("addBatchModePanel");
+
+            if (mode === 'image') {
+                imgBtn.className = "py-2.5 px-3 rounded-lg text-xs font-black transition flex items-center justify-center space-x-1.5 bg-amber-500 text-slate-950 shadow";
+                batchBtn.className = "py-2.5 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center space-x-1.5 text-slate-400 hover:text-slate-200";
+                imgPanel.classList.remove("hidden");
+                batchPanel.classList.add("hidden");
+            } else {
+                batchBtn.className = "py-2.5 px-3 rounded-lg text-xs font-black transition flex items-center justify-center space-x-1.5 bg-amber-500 text-slate-950 shadow";
+                imgBtn.className = "py-2.5 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center space-x-1.5 text-slate-400 hover:text-slate-200";
+                batchPanel.classList.remove("hidden");
+                imgPanel.classList.add("hidden");
+                setTimeout(() => document.getElementById("addBatchQuestionInput").focus(), 60);
+            }
+            onAddTextChange();
         }
 
-        async function regenerateBankItem(idx) {
-            const item = questionBank[idx];
-            if (!item) return;
-            showToast("重新出題中…", "⏳");
-            const f = await freshVariants(item);
-            item.similarProblems = f.similarProblems;
-            item.advancedProblems = f.advancedProblems;
-            item.source = f.source;
-            saveQuestionBank();
-            renderBankCards();
-            autoSyncGitHubIfConfigured();
-            showToast(f.source === "ai" ? "已由 AI 重新同構出題！" : "已用範本重新出題（未設定 Gemini 或 AI 失敗）", "🔄");
-        }
-
-        async function regenerateSingleSubProblem(realIdx, mode, subIdx) {
-            const item = questionBank[realIdx];
-            if (!item) return;
-            normalizeBankItem(item);
-            showToast("正在重新產生此題…", "⏳");
-            const f = await freshVariants(item);
-            const fresh = mode === "similar" ? f.similarProblems : f.advancedProblems;
-            const arr = mode === "similar" ? item.similarProblems : item.advancedProblems;
-            arr[subIdx] = fresh.find(p => p.question !== arr[1 - subIdx].question) || fresh[0];
-            item.source = f.source;
-            saveQuestionBank();
-            renderBankCards();
-            autoSyncGitHubIfConfigured();
-            showToast("已重新產生此題並重新開放出題！", "🔄");
-        }
-
-        function deleteBankItem(idx) {
-            showConfirmModal("確定要刪除這筆錯題嗎？", () => {
-                questionBank.splice(idx, 1);
-                if (currentBankIndex >= questionBank.length) currentBankIndex = 0;
-                saveQuestionBank();
-                renderBankCards();
-                autoSyncGitHubIfConfigured();
-                showToast("已刪除該筆錯題", "🗑️");
-            });
-        }
-
-        function confirmClearBank() {
-            openPasswordModal(
-                "清空錯題庫安全確認",
-                "清空所有錯題需要輸入家長安全密碼（不會影響本週累計的短劇分鐘數）：",
-                () => {
-                    showConfirmModal("再次確認：確定要清空目前全部的錯題庫嗎？", () => {
-                        questionBank = [];
-                        currentBankIndex = 0;
-                        currentQuizMode = 'similar';
-                        currentSubIndex = 0;
-                        saveQuestionBank();
-                        renderBankCards();
-                        autoSyncGitHubIfConfigured();
-                        showToast("已清空所有錯題庫！", "🧹");
-                    });
-                }
-            );
-        }
-
-        /**
-         * 新增錯題 Modal（純文字直接貼上 ＋ 幾何圖形附圖上傳）
-         */
         function openAddModal(bypassPassword = false) {
             const openFn = () => {
-                document.getElementById("addQuestionInput").value = "";
+                document.getElementById("addImageParsedInput").value = "";
+                document.getElementById("addBatchQuestionInput").value = "";
                 document.getElementById("addUnitSelect").value = "AUTO";
-                clearAddDiagram();
-                document.getElementById("detectedTopicBanner").innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i><span>貼上題目或選擇幾何單元後，系統會自動生成包含示意圖的 2 類似題與 2 進階題。</span>`;
+                clearAddImageOcr();
+                switchAddMode('image');
                 document.getElementById("addModal").classList.remove("hidden");
-                setTimeout(() => document.getElementById("addQuestionInput").focus(), 60);
             };
             if (bypassPassword) {
                 openFn();
@@ -3133,44 +3092,144 @@ ${autoUnit ? `請先從下列清單判斷原題單元編號 unitId：${topicList
             document.getElementById("addModal").classList.add("hidden");
         }
 
-        function compressAndAttachDiagram(fileOrBlob) {
+        function clearAddImageOcr() {
+            currentOcrTempImageDataUrl = "";
+            currentOcrEnhancedImageDataUrl = "";
+            const previewImg = document.getElementById("addImageOcrPreviewImg");
+            const previewBox = document.getElementById("addImageOcrPreviewBox");
+            if (previewImg) previewImg.src = "";
+            if (previewBox) previewBox.classList.add("hidden");
+        }
+
+        function handleAddImageOcrUpload(event) {
+            const file = event.target?.files?.[0];
+            if (file) {
+                processUploadedImageForText(file);
+            }
+            event.target.value = "";
+        }
+
+        function processUploadedImageForText(fileOrBlob) {
             if (!fileOrBlob) return;
+            if (currentAddMode !== 'image') {
+                switchAddMode('image');
+            }
             const reader = new FileReader();
             reader.onload = function(e) {
                 const img = new Image();
                 img.onload = function() {
-                    const canvas = document.createElement("canvas");
-                    const maxW = 560;
-                    const scale = Math.min(1, maxW / img.width);
-                    canvas.width = Math.round(img.width * scale);
-                    canvas.height = Math.round(img.height * scale);
-                    const ctx = canvas.getContext("2d");
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    currentAddDiagramDataUrl = canvas.toDataURL("image/jpeg", 0.72);
+                    // 1. 產生標準壓縮圖供 Gemini Vision API 解析
+                    const apiCanvas = document.createElement("canvas");
+                    const apiMaxW = 1280;
+                    const apiScale = Math.min(1, apiMaxW / img.width);
+                    apiCanvas.width = Math.round(img.width * apiScale);
+                    apiCanvas.height = Math.round(img.height * apiScale);
+                    apiCanvas.getContext("2d").drawImage(img, 0, 0, apiCanvas.width, apiCanvas.height);
+                    currentOcrTempImageDataUrl = apiCanvas.toDataURL("image/jpeg", 0.85);
 
-                    document.getElementById("addDiagramPreviewImg").src = currentAddDiagramDataUrl;
-                    document.getElementById("addDiagramPreviewBox").classList.remove("hidden");
-                    showToast("🖼️ 已成功附加錯題圖形！", "✅");
+                    // 2. 產生高對比去背增強圖供離線 Tesseract OCR 備援
+                    const ocrTargetW = Math.min(1600, Math.max(1100, img.width));
+                    const ocrScale = ocrTargetW / img.width;
+                    const drawW = Math.round(img.width * ocrScale);
+                    const drawH = Math.round(img.height * ocrScale);
+                    const pad = 24;
+                    const ocrCanvas = document.createElement("canvas");
+                    ocrCanvas.width = drawW + pad * 2;
+                    ocrCanvas.height = drawH + pad * 2;
+                    const ocrCtx = ocrCanvas.getContext("2d");
+                    ocrCtx.fillStyle = "#ffffff";
+                    ocrCtx.fillRect(0, 0, ocrCanvas.width, ocrCanvas.height);
+                    ocrCtx.drawImage(img, pad, pad, drawW, drawH);
+
+                    const imgData = ocrCtx.getImageData(pad, pad, drawW, drawH);
+                    const data = imgData.data;
+                    for (let i = 0; i < data.length; i += 4) {
+                        const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                        const val = gray < 155 ? Math.max(0, gray * 0.5) : Math.min(255, 155 + (gray - 155) * 1.4);
+                        data[i] = data[i + 1] = data[i + 2] = val;
+                    }
+                    ocrCtx.putImageData(imgData, pad, pad);
+                    currentOcrEnhancedImageDataUrl = ocrCanvas.toDataURL("image/png");
+
+                    document.getElementById("addImageOcrPreviewImg").src = currentOcrTempImageDataUrl;
+                    document.getElementById("addImageOcrPreviewBox").classList.remove("hidden");
+                    reRunImageToText();
                 };
                 img.src = e.target.result;
             };
             reader.readAsDataURL(fileOrBlob);
         }
 
-        function handleAddDiagramUpload(event) {
-            const file = event.target?.files?.[0];
-            if (file) {
-                compressAndAttachDiagram(file);
-            }
-            event.target.value = "";
+        function cleanOcrExtractedText(raw) {
+            return (raw || "")
+                .replace(/([\u4e00-\u9fa5，。？：；、（）\(\)])\s+(?=[\u4e00-\u9fa5，。？：；、（）\(\)])/g, '$1')
+                .replace(/([\u4e00-\u9fa5])\s+(\d)/g, '$1$2')
+                .replace(/(\d)\s+([\u4e00-\u9fa5])/g, '$1$2')
+                .replace(/(\d)[oO](\d)/g, '$10$2')
+                .replace(/\n{3,}/g, '\n\n')
+                .trim();
         }
 
-        function clearAddDiagram() {
-            currentAddDiagramDataUrl = "";
-            const previewImg = document.getElementById("addDiagramPreviewImg");
-            const previewBox = document.getElementById("addDiagramPreviewBox");
-            if (previewImg) previewImg.src = "";
-            if (previewBox) previewBox.classList.add("hidden");
+        async function reRunImageToText() {
+            if (!currentOcrTempImageDataUrl) {
+                showToast("請先上傳或貼上考卷圖片！", "⚠️");
+                return;
+            }
+            const statusEl = document.getElementById("addImageOcrStatus");
+            const outputEl = document.getElementById("addImageParsedInput");
+            const geminiKey = (localStorage.getItem("conan_gemini_api_key") || "").trim();
+
+            if (geminiKey) {
+                statusEl.innerText = "🤖 正在透過 Gemini AI 視覺解析圖片並轉換成文字...";
+                try {
+                    const base64 = currentOcrTempImageDataUrl.split(",")[1];
+                    const ctrl = new AbortController();
+                    const timer = setTimeout(() => ctrl.abort(), 25000);
+                    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        signal: ctrl.signal,
+                        body: JSON.stringify({
+                            contents: [{
+                                parts: [
+                                    { text: "請精準辨識這張台灣國小數學考卷圖片中的所有印刷題目文字（包含四選一選項），請自動忽略紅筆批改或手寫鉛筆塗鴉干擾，分數或次方請用 $...$ LaTeX 表示。若圖片內有多道題目，請在每題之間空一行分隔。只回傳辨識出的題目純文字，不要加任何前言或解說。" },
+                                    { inline_data: { mime_type: "image/jpeg", data: base64 } }
+                                ]
+                            }]
+                        })
+                    });
+                    clearTimeout(timer);
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        const aiText = (data.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
+                        if (aiText) {
+                            outputEl.value = aiText;
+                            onAddTextChange();
+                            statusEl.innerText = "✅ Gemini AI 已成功將圖片轉換為文字！請核對下方文字後按儲存。";
+                            return;
+                        }
+                    }
+                } catch (e) {
+                    console.warn("Gemini image-to-text fallback:", e);
+                }
+            }
+
+            statusEl.innerText = "⏳ 正在執行離線 OCR 文字辨識中（設定 Gemini API Key 準確率更高）...";
+            try {
+                if (window.Tesseract) {
+                    const res = await Tesseract.recognize(currentOcrEnhancedImageDataUrl || currentOcrTempImageDataUrl, 'chi_tra+eng');
+                    const cleaned = cleanOcrExtractedText(res.data?.text || "");
+                    if (cleaned) {
+                        outputEl.value = cleaned;
+                        onAddTextChange();
+                        statusEl.innerText = "✅ 已將圖片轉換為文字！請檢查並修正可能的錯字後再按生成。";
+                    } else {
+                        statusEl.innerText = "⚠️ 圖片文字較模糊，請手動輸入或設定 Gemini API Key。";
+                    }
+                }
+            } catch (err) {
+                statusEl.innerText = "⚠️ 離線文字辨識失敗，請手動輸入題目文字。";
+            }
         }
 
         document.addEventListener("paste", (e) => {
@@ -3181,7 +3240,8 @@ ${autoUnit ? `請先從下列清單判斷原題單元編號 unitId：${topicList
                 if (item.type.indexOf("image") !== -1) {
                     const blob = item.getAsFile();
                     if (blob) {
-                        compressAndAttachDiagram(blob);
+                        e.preventDefault();
+                        processUploadedImageForText(blob);
                     }
                     break;
                 }
@@ -3189,13 +3249,13 @@ ${autoUnit ? `請先從下列清單判斷原題單元編號 unitId：${topicList
         });
 
         async function pasteQuestionFromClipboard() {
-            const inputEl = document.getElementById("addQuestionInput");
+            const inputEl = document.getElementById("addBatchQuestionInput");
             try {
                 if (navigator.clipboard && navigator.clipboard.readText) {
                     const clipText = await navigator.clipboard.readText();
                     if (clipText && clipText.trim()) {
                         inputEl.value = clipText.trim();
-                        onQuestionInputChange();
+                        onAddTextChange();
                         showToast("已從剪貼簿貼上題目文字！", "📋");
                         return;
                     }
@@ -3207,82 +3267,148 @@ ${autoUnit ? `請先從下列清單判斷原題單元編號 unitId：${topicList
             showToast("請在輸入框內長按選擇「貼上」或按 Ctrl+V！", "💡");
         }
 
-        function onQuestionInputChange() {
-            const text = document.getElementById("addQuestionInput").value.trim();
+        /**
+         * 將貼上或解析出的文字拆分為多個獨立題目（支援空行分隔或題號 1. 2. 12. 17. 分隔）
+         */
+        function splitBatchQuestions(rawText) {
+            const cleaned = (rawText || "").replace(/\r\n/g, "\n").trim();
+            if (!cleaned) return [];
+
+            // 先依雙換行或分隔線切塊
+            let blocks = cleaned.split(/\n\s*\n+|\n\s*---+\s*\n/).map(s => s.trim()).filter(Boolean);
+
+            // 若只有一整塊且內含多行以「題號 + . / 、 / )」開頭的題目，再進一步依題號拆分
+            if (blocks.length === 1) {
+                const byNumber = blocks[0]
+                    .split(/\n(?=\s*(?:\d{1,3}\s*[\.\、\)]\s*|第\s*\d+\s*題))/)
+                    .map(s => s.trim())
+                    .filter(Boolean);
+                if (byNumber.length > 1) {
+                    blocks = byNumber;
+                }
+            }
+            return blocks;
+        }
+
+        function getActiveAddRawText() {
+            return currentAddMode === 'image'
+                ? document.getElementById("addImageParsedInput").value.trim()
+                : document.getElementById("addBatchQuestionInput").value.trim();
+        }
+
+        function onAddTextChange() {
+            const text = getActiveAddRawText();
             const banner = document.getElementById("detectedTopicBanner");
-            if (!text) {
-                banner.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i><span>貼上題目後，系統會自動判斷對應的私中數學題型並生成 2 題類似題與 2 題進階題。</span>`;
+            const questions = splitBatchQuestions(text);
+
+            if (questions.length === 0) {
+                banner.innerHTML = `<div><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>請選擇上方任一方式提供題目，系統將自動拆題並生成對應題組。</div>`;
                 return;
             }
-            const det = detectTopic(text);
-            const topicObj = TOPICS.find(t => t.id === det.id) || TOPICS[0];
-            if (det.ok) {
-                banner.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>🎯 自動辨識題型為：【${topicObj.name}】</span>`;
+
+            if (questions.length === 1) {
+                const det = detectTopic(questions[0]);
+                const topicObj = TOPICS.find(t => t.id === det.id) || TOPICS[0];
+                if (det.ok) {
+                    banner.innerHTML = `<div><i class="fa-solid fa-circle-check mr-1"></i>🎯 已偵測 1 題，自動辨識題型為：【${topicObj.name}】</div>`;
+                } else {
+                    banner.innerHTML = `<div class="text-amber-300"><i class="fa-solid fa-triangle-exclamation mr-1"></i>已偵測 1 題，關鍵字信心較低（暫估【${topicObj.name}】），建議手動指定單元或設定 Gemini API Key。</div>`;
+                }
             } else {
-                banner.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-400"></i><span class="text-amber-300">題型關鍵字信心較低（暫估【${topicObj.name}】），建議在下方手動指定單元或設定 Gemini API Key！</span>`;
+                const summaryLines = questions.slice(0, 5).map((q, idx) => {
+                    const det = detectTopic(q);
+                    const topicObj = TOPICS.find(t => t.id === det.id) || TOPICS[0];
+                    const shortQ = q.replace(/\s+/g, " ").slice(0, 22);
+                    return `<div class="text-[11px] text-slate-200 font-normal">• 第 ${idx + 1} 題（${shortQ}…）➔ <span class="text-amber-300 font-bold">${topicObj.name}</span></div>`;
+                }).join("");
+                const moreNote = questions.length > 5 ? `<div class="text-[11px] text-slate-400">…共 ${questions.length} 題將依序生成</div>` : "";
+                banner.innerHTML = `
+                    <div class="text-emerald-300"><i class="fa-solid fa-layer-group mr-1"></i>📚 批次偵測成功！共偵測到 <strong>${questions.length}</strong> 道題目，將依序生成共 ${questions.length * 4} 題衍生題：</div>
+                    ${summaryLines}${moreNote}
+                `;
             }
         }
 
         /**
-         * D. 儲存新增錯題（結合計分式偵測與共用 Gemini 驗證出題）
+         * D. 儲存新增錯題（支援單題與批次多題依序生成並儲存，不再附掛原始圖片）
          */
         async function saveNewWrongQuestion() {
             const sel = document.getElementById("addUnitSelect").value;
-            const qText = document.getElementById("addQuestionInput").value.trim();
-            if (!qText && !currentAddDiagramDataUrl) {
-                showToast("請貼上錯題文字，或上傳一張幾何圖形照片！", "⚠️");
+            const rawText = getActiveAddRawText();
+            const questionsList = splitBatchQuestions(rawText);
+
+            if (questionsList.length === 0) {
+                showToast(
+                    currentAddMode === 'image'
+                        ? "請先上傳圖片並確認已轉換出題目文字！"
+                        : "請先貼上至少一題錯題文字！",
+                    "⚠️"
+                );
                 return;
             }
-            const defaultGeoText = "【幾何圖形錯題】請觀察附圖中的幾何尺寸與塗色區域，計算出正確答案。";
-            const effectiveText = qText || defaultGeoText;
-            const auto = sel === "AUTO";
-            const det = qText ? detectTopic(qText) : { id: 16, ok: false };
-            let unitId = auto ? det.id : (parseInt(sel, 10) || det.id);
-            let topicObj = TOPICS.find(t => t.id === unitId) || TOPICS[0];
 
+            const auto = sel === "AUTO";
             const btn = document.getElementById("saveNewQuestionBtn");
             btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>正在生成【2類似題 + 2進階題】...</span>`;
-            try {
-                const ai = await callGeminiVariants({
-                    qText,
-                    topicName: topicObj.name,
-                    photo: currentAddDiagramDataUrl,
-                    autoUnit: auto && !det.ok
-                });
-                if (ai && auto && !det.ok && ai.unitId) {
-                    unitId = ai.unitId;
-                    topicObj = TOPICS.find(t => t.id === unitId) || topicObj;
-                }
-                const variants = ai || generateVariantProblems(unitId, effectiveText);
-                const source = ai ? "ai" : "template";
-                const warn = !ai && auto && !det.ok;
 
-                questionBank.unshift({
-                    id: "q_" + Date.now(),
-                    unitId: topicObj.id,
-                    unitTitle: topicObj.name,
-                    originalQuestion: qText || variants.extractedQuestion || defaultGeoText,
-                    photoUrl: currentAddDiagramDataUrl || "",
-                    similarProblems: variants.similarProblems,
-                    advancedProblems: variants.advancedProblems,
-                    stats: { right: 0, wrong: 0 },
-                    source,
-                    createdDate: new Date().toISOString().split("T")[0]
-                });
+            let createdCount = 0;
+            let lowConfidenceCount = 0;
+
+            try {
+                for (let i = 0; i < questionsList.length; i++) {
+                    const qText = questionsList[i];
+                    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>正在生成第 ${i + 1} / ${questionsList.length} 題題組...</span>`;
+
+                    const det = detectTopic(qText);
+                    let unitId = auto ? det.id : (parseInt(sel, 10) || det.id);
+                    let topicObj = TOPICS.find(t => t.id === unitId) || TOPICS[0];
+
+                    const ai = await callGeminiVariants({
+                        qText,
+                        topicName: topicObj.name,
+                        photo: "",
+                        autoUnit: auto && !det.ok
+                    });
+
+                    if (ai && auto && !det.ok && ai.unitId) {
+                        unitId = ai.unitId;
+                        topicObj = TOPICS.find(t => t.id === unitId) || topicObj;
+                    }
+
+                    const variants = ai || generateVariantProblems(unitId, qText);
+                    const source = ai ? "ai" : "template";
+                    if (!ai && auto && !det.ok) {
+                        lowConfidenceCount++;
+                    }
+
+                    questionBank.unshift({
+                        id: `q_${Date.now()}_${i}`,
+                        unitId: topicObj.id,
+                        unitTitle: topicObj.name,
+                        originalQuestion: qText,
+                        photoUrl: "",
+                        similarProblems: variants.similarProblems,
+                        advancedProblems: variants.advancedProblems,
+                        stats: { right: 0, wrong: 0 },
+                        source,
+                        createdDate: new Date().toISOString().split("T")[0]
+                    });
+                    createdCount++;
+                }
+
                 currentBankIndex = 0;
                 currentQuizMode = "similar";
                 currentSubIndex = 0;
                 saveQuestionBank();
-                clearAddDiagram();
+                clearAddImageOcr();
                 closeAddModal();
                 activateTab("bank");
-                showToast(
-                    warn
-                        ? `題型辨識信心不足，暫判為【${topicObj.name}】並用範本出題，請到錯題庫確認單元`
-                        : `✅ 已依【${topicObj.name}】生成題組並保存！`,
-                    warn ? "⚠️" : "🎉"
-                );
+
+                if (lowConfidenceCount > 0) {
+                    showToast(`✅ 已新增 ${createdCount} 組錯題（其中 ${lowConfidenceCount} 題關鍵字信心較低，請至錯題庫確認單元）`, "⚠️");
+                } else {
+                    showToast(`✅ 成功新增 ${createdCount} 組錯題（共生成 ${createdCount * 4} 題類似與進階題）！`, "🎉");
+                }
                 autoSyncGitHubIfConfigured();
             } catch (err) {
                 showToast(`生成題組時發生異常：${err.message}`, "❌");
