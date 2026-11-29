@@ -1,6 +1,444 @@
 {
-  "updatedAt": "2026-11-29T08:43:03.069Z",
+  "updatedAt": "2026-11-29T09:05:09.874Z",
   "questions": [
+    {
+      "id": "q_1795943109167_5",
+      "unitId": 1,
+      "unitTitle": "1. 代數的式與運算",
+      "originalQuestion": "D. 綠豆198公斤 , 紅豆60公斤",
+      "photoUrl": "",
+      "similarProblems": [
+        {
+          "question": "灰原哀破解密碼盒時發現代數線索：若 $x = 6$，則代數式 $6x + 18$ 的值是多少？",
+          "options": [
+            "$54$",
+            "$60$",
+            "$18$",
+            "$30$"
+          ],
+          "answerIndex": 0,
+          "clue": "將 $x = 6$ 代入 $6x + 18$，先算乘法 $6 \\times 6$ 再加上 $18$。",
+          "explanation": "$6 \\times 6 + 18 = 36 + 18 = 54$。",
+          "rightCount": 0,
+          "wrongCount": 0
+        },
+        {
+          "question": "圓谷光彥破解密碼盒時發現代數線索：若 $x = 6$，則代數式 $6x + 7$ 的值是多少？",
+          "options": [
+            "$49$",
+            "$29$",
+            "$43$",
+            "$19$"
+          ],
+          "answerIndex": 2,
+          "clue": "將 $x = 6$ 代入 $6x + 7$，先算乘法 $6 \\times 6$ 再加上 $7$。",
+          "explanation": "$6 \\times 6 + 7 = 36 + 7 = 43$。",
+          "rightCount": 0,
+          "wrongCount": 0
+        }
+      ],
+      "advancedProblems": [
+        {
+          "question": "工藤新一在現場找到一張方程式紙條：$3(x + 11) = 57$，請幫灰原哀求出未知數 $x$ 是多少？",
+          "options": [
+            "$46$",
+            "$10$",
+            "$19$",
+            "$8$"
+          ],
+          "answerIndex": 3,
+          "clue": "兩邊先同時除以 $3$，得到 $x + 11 = 19$。",
+          "explanation": "$x + 11 = 57 \\div 3 = 19$，所以 $x = 19 - 11 = 8$。",
+          "rightCount": 0,
+          "wrongCount": 0
+        },
+        {
+          "question": "江戶川柯南在現場找到一張方程式紙條：$6(x + 4) = 96$，請幫圓谷光彥求出未知數 $x$ 是多少？",
+          "options": [
+            "$92$",
+            "$14$",
+            "$12$",
+            "$16$"
+          ],
+          "answerIndex": 2,
+          "clue": "兩邊先同時除以 $6$，得到 $x + 4 = 16$。",
+          "explanation": "$x + 4 = 96 \\div 6 = 16$，所以 $x = 16 - 4 = 12$。",
+          "rightCount": 0,
+          "wrongCount": 0
+        }
+      ],
+      "stats": {
+        "right": 0,
+        "wrong": 0
+      },
+      "source": "template",
+      "createdDate": "2026-11-29"
+    },
+    {
+      "id": "q_1795943109090_4",
+      "unitId": 1,
+      "unitTitle": "1. 代數的式與運算",
+      "originalQuestion": "C. 綠豆153公斤 , 紅豆45公斤",
+      "photoUrl": "",
+      "similarProblems": [
+        {
+          "question": "灰原哀破解密碼盒時發現代數線索：若 $x = 5$，則代數式 $5x + 11$ 的值是多少？",
+          "options": [
+            "$36$",
+            "$14$",
+            "$41$",
+            "$21$"
+          ],
+          "answerIndex": 0,
+          "clue": "將 $x = 5$ 代入 $5x + 11$，先算乘法 $5 \\times 5$ 再加上 $11$。",
+          "explanation": "$5 \\times 5 + 11 = 25 + 11 = 36$。",
+          "rightCount": 0,
+          "wrongCount": 0
+        },
+        {
+          "question": "工藤新一破解密碼盒時發現代數線索：若 $x = 6$，則代數式 $5x + 7$ 的值是多少？",
+          "options": [
+            "$23$",
+            "$37$",
+            "$18$",
+            "$42$"
+          ],
+          "answerIndex": 1,
+          "clue": "將 $x = 6$ 代入 $5x + 7$，先算乘法 $5 \\times 6$ 再加上 $7$。",
+          "explanation": "$5 \\times 6 + 7 = 30 + 7 = 37$。",
+          "rightCount": 0,
+          "wrongCount": 0
+        }
+      ],
+      "advancedProblems": [
+        {
+          "question": "圓谷光彥在現場找到一張方程式紙條：$6(x + 7) = 78$，請幫灰原哀求出未知數 $x$ 是多少？",
+          "options": [
+            "$13$",
+            "$8$",
+            "$71$",
+            "$6$"
+          ],
+          "answerIndex": 3,
+          "clue": "兩邊先同時除以 $6$，得到 $x + 7 = 13$。",
+          "explanation": "$x + 7 = 78 \\div 6 = 13$，所以 $x = 13 - 7 = 6$。",
+          "rightCount": 0,
+          "wrongCount": 0
+        },
+        {
+          "question": "江戶川柯南在現場找到一張方程式紙條：$5(x + 4) = 90$，請幫工藤新一求出未知數 $x$ 是多少？",
+          "options": [
+            "$18$",
+            "$86$",
+            "$14$",
+            "$16$"
+          ],
+          "answerIndex": 2,
+          "clue": "兩邊先同時除以 $5$，得到 $x + 4 = 18$。",
+          "explanation": "$x + 4 = 90 \\div 5 = 18$，所以 $x = 18 - 4 = 14$。",
+          "rightCount": 0,
+          "wrongCount": 0
+        }
+      ],
+      "stats": {
+        "right": 0,
+        "wrong": 0
+      },
+      "source": "template",
+      "createdDate": "2026-11-29"
+    },
+    {
+      "id": "q_1795943109013_3",
+      "unitId": 1,
+      "unitTitle": "1. 代數的式與運算",
+      "originalQuestion": "B. 綠豆138公斤 , 紅豆45公斤",
+      "photoUrl": "",
+      "similarProblems": [
+        {
+          "question": "沖矢昴破解密碼盒時發現代數線索：若 $x = 11$，則代數式 $6x + 10$ 的值是多少？",
+          "options": [
+            "$56$",
+            "$27$",
+            "$82$",
+            "$76$"
+          ],
+          "answerIndex": 3,
+          "clue": "將 $x = 11$ 代入 $6x + 10$，先算乘法 $6 \\times 11$ 再加上 $10$。",
+          "explanation": "$6 \\times 11 + 10 = 66 + 10 = 76$。",
+          "rightCount": 0,
+          "wrongCount": 0
+        },
+        {
+          "question": "沖矢昴破解密碼盒時發現代數線索：若 $x = 4$，則代數式 $3x + 17$ 的值是多少？",
+          "options": [
+            "$32$",
+            "$-5$",
+            "$24$",
+            "$29$"
+          ],
+          "answerIndex": 3,
+          "clue": "將 $x = 4$ 代入 $3x + 17$，先算乘法 $3 \\times 4$ 再加上 $17$。",
+          "explanation": "$3 \\times 4 + 17 = 12 + 17 = 29$。",
+          "rightCount": 0,
+          "wrongCount": 0
+        }
+      ],
+      "advancedProblems": [
+        {
+          "question": "阿笠博士在現場找到一張方程式紙條：$5(x + 7) = 75$，請幫沖矢昴求出未知數 $x$ 是多少？",
+          "options": [
+            "$8$",
+            "$10$",
+            "$68$",
+            "$15$"
+          ],
+          "answerIndex": 0,
+          "clue": "兩邊先同時除以 $5$，得到 $x + 7 = 15$。",
+          "explanation": "$x + 7 = 75 \\div 5 = 15$，所以 $x = 15 - 7 = 8$。",
+          "rightCount": 0,
+          "wrongCount": 0
+        },
+        {
+          "question": "毛利小五郎在現場找到一張方程式紙條：$4(x + 6) = 68$，請幫沖矢昴求出未知數 $x$ 是多少？",
+          "options": [
+            "$17$",
+            "$62$",
+            "$13$",
+            "$11$"
+          ],
+          "answerIndex": 3,
+          "clue": "兩邊先同時除以 $4$，得到 $x + 6 = 17$。",
+          "explanation": "$x + 6 = 68 \\div 4 = 17$，所以 $x = 17 - 6 = 11$。",
+          "rightCount": 0,
+          "wrongCount": 0
+        }
+      ],
+      "stats": {
+        "right": 0,
+        "wrong": 0
+      },
+      "source": "template",
+      "createdDate": "2026-11-29"
+    },
+    {
+      "id": "q_1795943108919_2",
+      "unitId": 1,
+      "unitTitle": "1. 代數的式與運算",
+      "originalQuestion": "A.- 綠豆153公斤 , 紅豆135公斤",
+      "photoUrl": "",
+      "similarProblems": [
+        {
+          "question": "灰原哀破解密碼盒時發現代數線索：若 $x = 8$，則代數式 $5x + 18$ 的值是多少？",
+          "options": [
+            "$58$",
+            "$22$",
+            "$31$",
+            "$63$"
+          ],
+          "answerIndex": 0,
+          "clue": "將 $x = 8$ 代入 $5x + 18$，先算乘法 $5 \\times 8$ 再加上 $18$。",
+          "explanation": "$5 \\times 8 + 18 = 40 + 18 = 58$。",
+          "rightCount": 0,
+          "wrongCount": 0
+        },
+        {
+          "question": "毛利蘭破解密碼盒時發現代數線索：若 $x = 10$，則代數式 $3x + 14$ 的值是多少？",
+          "options": [
+            "$16$",
+            "$27$",
+            "$44$",
+            "$47$"
+          ],
+          "answerIndex": 2,
+          "clue": "將 $x = 10$ 代入 $3x + 14$，先算乘法 $3 \\times 10$ 再加上 $14$。",
+          "explanation": "$3 \\times 10 + 14 = 30 + 14 = 44$。",
+          "rightCount": 0,
+          "wrongCount": 0
+        }
+      ],
+      "advancedProblems": [
+        {
+          "question": "毛利小五郎在現場找到一張方程式紙條：$5(x + 11) = 115$，請幫灰原哀求出未知數 $x$ 是多少？",
+          "options": [
+            "$14$",
+            "$23$",
+            "$12$",
+            "$104$"
+          ],
+          "answerIndex": 2,
+          "clue": "兩邊先同時除以 $5$，得到 $x + 11 = 23$。",
+          "explanation": "$x + 11 = 115 \\div 5 = 23$，所以 $x = 23 - 11 = 12$。",
+          "rightCount": 0,
+          "wrongCount": 0
+        },
+        {
+          "question": "江戶川柯南在現場找到一張方程式紙條：$5(x + 10) = 90$，請幫毛利蘭求出未知數 $x$ 是多少？",
+          "options": [
+            "$8$",
+            "$10$",
+            "$18$",
+            "$80$"
+          ],
+          "answerIndex": 0,
+          "clue": "兩邊先同時除以 $5$，得到 $x + 10 = 18$。",
+          "explanation": "$x + 10 = 90 \\div 5 = 18$，所以 $x = 18 - 10 = 8$。",
+          "rightCount": 0,
+          "wrongCount": 0
+        }
+      ],
+      "stats": {
+        "right": 0,
+        "wrong": 0
+      },
+      "source": "template",
+      "createdDate": "2026-11-29"
+    },
+    {
+      "id": "q_1795943108817_1",
+      "unitId": 6,
+      "unitTitle": "6. 小數",
+      "originalQuestion": "【 小數進階題 】 雜貨店有綠豆和紅豆各若千公斤。如果每天賣出4.5公斤綠豆和1.5公斤紅豆 , 當紅豆賣完時 , 綠豆還剩18公斤 ; 如果換成每天賣出4.5公斤紅豆和1.5公斤綠豆 , 當紅豆賣完時 , 綠豆還剩138公斤。雜貨店原有綠豆和紅豆各多少公斤 ?",
+      "photoUrl": "",
+      "similarProblems": [
+        {
+          "question": "江戶川柯南測量微型發信器貼紙，長為 $1.5$ 公分、寬為 $0.8$ 公分，這張貼紙的面積是多少平方公分？",
+          "options": [
+            "$12.0$ 平方公分",
+            "$1.20$ 平方公分",
+            "$2.3$ 平方公分",
+            "$0.120$ 平方公分"
+          ],
+          "answerIndex": 1,
+          "clue": "小數乘法先當作整數相乘，再看兩個因數共有幾位小數點回小數點。",
+          "explanation": "$1.5 \\times 0.8 = 1.20$ 平方公分。",
+          "rightCount": 0,
+          "wrongCount": 0
+        },
+        {
+          "question": "工藤新一測量微型發信器貼紙，長為 $2.8$ 公分、寬為 $0.5$ 公分，這張貼紙的面積是多少平方公分？",
+          "options": [
+            "$14.0$ 平方公分",
+            "$0.140$ 平方公分",
+            "$3.3$ 平方公分",
+            "$1.40$ 平方公分"
+          ],
+          "answerIndex": 3,
+          "clue": "小數乘法先當作整數相乘，再看兩個因數共有幾位小數點回小數點。",
+          "explanation": "$2.8 \\times 0.5 = 1.40$ 平方公分。",
+          "rightCount": 0,
+          "wrongCount": 0
+        }
+      ],
+      "advancedProblems": [
+        {
+          "question": "工藤新一將 $5.04$ 公升的藥劑每 $0.24$ 公升裝成一試管，總共可以裝滿多少支試管？",
+          "options": [
+            "$19$ 支",
+            "$21$ 支",
+            "$23$ 支",
+            "$210$ 支"
+          ],
+          "answerIndex": 1,
+          "clue": "除數是兩位小數 $0.24$，被除數與除數同時乘以 $100$ 再做整數除法。",
+          "explanation": "$5.04 \\div 0.24 = 504 \\div 24 = 21$ 支。",
+          "rightCount": 0,
+          "wrongCount": 0
+        },
+        {
+          "question": "毛利小五郎將 $4.32$ 公升的藥劑每 $0.24$ 公升裝成一試管，總共可以裝滿多少支試管？",
+          "options": [
+            "$16$ 支",
+            "$180$ 支",
+            "$20$ 支",
+            "$18$ 支"
+          ],
+          "answerIndex": 3,
+          "clue": "除數是兩位小數 $0.24$，被除數與除數同時乘以 $100$ 再做整數除法。",
+          "explanation": "$4.32 \\div 0.24 = 432 \\div 24 = 18$ 支。",
+          "rightCount": 0,
+          "wrongCount": 0
+        }
+      ],
+      "stats": {
+        "right": 0,
+        "wrong": 0
+      },
+      "source": "template",
+      "createdDate": "2026-11-29"
+    },
+    {
+      "id": "q_1795943108714_0",
+      "unitId": 1,
+      "unitTitle": "1. 代數的式與運算",
+      "originalQuestion": "第2題",
+      "photoUrl": "",
+      "similarProblems": [
+        {
+          "question": "服部平次破解密碼盒時發現代數線索：若 $x = 7$，則代數式 $3x + 10$ 的值是多少？",
+          "options": [
+            "$20$",
+            "$11$",
+            "$34$",
+            "$31$"
+          ],
+          "answerIndex": 3,
+          "clue": "將 $x = 7$ 代入 $3x + 10$，先算乘法 $3 \\times 7$ 再加上 $10$。",
+          "explanation": "$3 \\times 7 + 10 = 21 + 10 = 31$。",
+          "rightCount": 0,
+          "wrongCount": 0
+        },
+        {
+          "question": "毛利小五郎破解密碼盒時發現代數線索：若 $x = 9$，則代數式 $6x + 17$ 的值是多少？",
+          "options": [
+            "$37$",
+            "$77$",
+            "$32$",
+            "$71$"
+          ],
+          "answerIndex": 3,
+          "clue": "將 $x = 9$ 代入 $6x + 17$，先算乘法 $6 \\times 9$ 再加上 $17$。",
+          "explanation": "$6 \\times 9 + 17 = 54 + 17 = 71$。",
+          "rightCount": 0,
+          "wrongCount": 0
+        }
+      ],
+      "advancedProblems": [
+        {
+          "question": "江戶川柯南在現場找到一張方程式紙條：$6(x + 8) = 120$，請幫服部平次求出未知數 $x$ 是多少？",
+          "options": [
+            "$112$",
+            "$20$",
+            "$14$",
+            "$12$"
+          ],
+          "answerIndex": 3,
+          "clue": "兩邊先同時除以 $6$，得到 $x + 8 = 20$。",
+          "explanation": "$x + 8 = 120 \\div 6 = 20$，所以 $x = 20 - 8 = 12$。",
+          "rightCount": 0,
+          "wrongCount": 0
+        },
+        {
+          "question": "工藤新一在現場找到一張方程式紙條：$3(x + 6) = 33$，請幫毛利小五郎求出未知數 $x$ 是多少？",
+          "options": [
+            "$27$",
+            "$11$",
+            "$5$",
+            "$7$"
+          ],
+          "answerIndex": 2,
+          "clue": "兩邊先同時除以 $3$，得到 $x + 6 = 11$。",
+          "explanation": "$x + 6 = 33 \\div 3 = 11$，所以 $x = 11 - 6 = 5$。",
+          "rightCount": 0,
+          "wrongCount": 0
+        }
+      ],
+      "stats": {
+        "right": 0,
+        "wrong": 0
+      },
+      "source": "template",
+      "createdDate": "2026-11-29"
+    },
     {
       "id": "q_1795355595986",
       "unitId": 26,
