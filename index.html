@@ -102,7 +102,7 @@
                     <h1 class="text-lg md:text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-amber-200 to-red-400 tracking-wide">
                         名偵探柯南：六升私中數學推理挑戰
                     </h1>
-                    <p class="text-xs text-slate-400" id="weekCycleLabel">紅果短劇時間銀行連動專案 <span class="text-amber-400/80 font-mono ml-1">v3.9</span></p>
+                    <p class="text-xs text-slate-400" id="weekCycleLabel">紅果短劇時間銀行連動專案 <span class="text-amber-400/80 font-mono ml-1">v3.9.1</span></p>
                 </div>
             </div>
 
@@ -3041,6 +3041,79 @@ ${autoUnit ? `請先從下列清單判斷原題單元編號 unitId：${topicList
             }
             activateTab('quiz');
             showToast("已切換至此錯題開始挑戰！", "🔍");
+        }
+
+        async function freshVariants(item) {
+            const topic = TOPICS.find(t => t.id === item.unitId) || TOPICS[0];
+            const ai = await callGeminiVariants({ qText: item.originalQuestion, topicName: topic.name, photo: item.photoUrl || "" });
+            return ai
+                ? { ...ai, source: "ai" }
+                : { ...generateVariantProblems(item.unitId, item.originalQuestion), source: "template" };
+        }
+
+        async function regenerateSingleSubProblem(realIdx, mode, subIdx) {
+            const item = questionBank[realIdx];
+            if (!item) return;
+            normalizeBankItem(item);
+            showToast("正在重新產生此題...", "⏳");
+            const f = await freshVariants(item);
+            const fresh = mode === "similar" ? f.similarProblems : f.advancedProblems;
+            const arr = mode === "similar" ? item.similarProblems : item.advancedProblems;
+            arr[subIdx] = fresh.find(p => p.question !== arr[1 - subIdx].question) || fresh[0];
+            saveQuestionBank();
+            renderBankCards();
+            autoSyncGitHubIfConfigured();
+            showToast(`已重新產生「${mode === 'similar' ? '類似題' : '進階題'} #${subIdx + 1}」並重新開放出題！`, "🔄");
+        }
+
+        async function regenerateBankItem(idx) {
+            const item = questionBank[idx];
+            if (!item) return;
+            showToast("正在重新產生整組題目...", "⏳");
+            const f = await freshVariants(item);
+            item.similarProblems = f.similarProblems;
+            item.advancedProblems = f.advancedProblems;
+            item.source = f.source;
+            saveQuestionBank();
+            renderBankCards();
+            autoSyncGitHubIfConfigured();
+            showToast(
+                f.source === "ai"
+                    ? "✅ 已由 AI 重新產生同構【2類似題 + 2進階題】！"
+                    : "🔄 已用範本重新產生【2類似題 + 2進階題】（未設定 Gemini 或 AI 失敗）",
+                "🔄"
+            );
+        }
+
+        function deleteBankItem(idx) {
+            if (idx < 0 || idx >= questionBank.length) return;
+            showConfirmModal("確定要刪除這筆錯題嗎？", () => {
+                questionBank.splice(idx, 1);
+                if (currentBankIndex >= questionBank.length) currentBankIndex = 0;
+                saveQuestionBank();
+                renderBankCards();
+                autoSyncGitHubIfConfigured();
+                showToast("已刪除該筆錯題！", "🗑️");
+            });
+        }
+
+        function confirmClearBank() {
+            openPasswordModal(
+                "清空錯題庫安全確認",
+                "清空所有錯題需要輸入家長安全密碼（不會影響本週累計的短劇分鐘數）：",
+                () => {
+                    showConfirmModal("再次確認：確定要清空目前全部的錯題庫嗎？", () => {
+                        questionBank = [];
+                        currentBankIndex = 0;
+                        currentQuizMode = 'similar';
+                        currentSubIndex = 0;
+                        saveQuestionBank();
+                        renderBankCards();
+                        autoSyncGitHubIfConfigured();
+                        showToast("已清空所有錯題庫！", "🧹");
+                    });
+                }
+            );
         }
 
         /**
