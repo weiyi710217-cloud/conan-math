@@ -646,12 +646,6 @@
     </div>
 
 
-    <!-- 6. ⚙️ 設定 Modal (Gemini API Key 與 GitHub 同步設定) -->
-    <div id="settingsModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-conanNavy border border-slate-700 rounded-2xl w-full max-w-lg p-6 space-y-5 shadow-2xl">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 class="text-lg font-black text-amber-300 flex items-center space-x-2">
-                    <i class="fa-solid fa-gear"></i>
     <!-- 6. ⚙️ 設定 Modal (GitHub 同步設定) -->
     <div id="settingsModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-conanNavy border border-slate-700 rounded-2xl w-full max-w-lg p-6 space-y-5 shadow-2xl">
@@ -1167,6 +1161,109 @@
                 });
             } catch (e) {
                 console.warn("KaTeX render warning:", e);
+            }
+        }
+
+        /**
+         * 家長密碼驗證視窗（通用密碼 19820217）
+         */
+        function openPasswordModal(title, subtitle, onSuccessCallback) {
+            pendingPasswordAction = onSuccessCallback;
+            document.getElementById("passwordModalTitle").innerText = title || "家長安全驗證";
+            document.getElementById("passwordModalSub").innerText = subtitle || "請輸入家長安全密碼以解鎖：";
+            const input = document.getElementById("passwordInput");
+            input.value = "";
+            document.getElementById("passwordError").classList.add("hidden");
+            document.getElementById("passwordModal").classList.remove("hidden");
+            setTimeout(() => input.focus(), 60);
+        }
+
+        function closePasswordModal() {
+            document.getElementById("passwordModal").classList.add("hidden");
+            pendingPasswordAction = null;
+        }
+
+        function verifyPasswordSubmit() {
+            const input = document.getElementById("passwordInput");
+            const val = (input.value || "").trim();
+            if (val === PARENT_PASSWORD) {
+                const action = pendingPasswordAction;
+                closePasswordModal();
+                playSound("unlock");
+                if (typeof action === "function") {
+                    action();
+                }
+            } else {
+                playSound("wrong");
+                const errEl = document.getElementById("passwordError");
+                const cardEl = document.getElementById("passwordCard");
+                errEl.classList.remove("hidden");
+                cardEl.classList.remove("animate-shake");
+                void cardEl.offsetWidth;
+                cardEl.classList.add("animate-shake");
+                input.value = "";
+                input.focus();
+            }
+        }
+
+        /**
+         * 破案線索密碼解鎖
+         */
+        function requestClueUnlock() {
+            if (isClueUnlockedForCurrentQuestion) {
+                document.getElementById("clueContentArea").classList.toggle("hidden");
+                return;
+            }
+            openPasswordModal(
+                "解鎖柯南破案線索",
+                "查看本題推理線索需要輸入家長安全密碼：",
+                () => {
+                    isClueUnlockedForCurrentQuestion = true;
+                    document.getElementById("clueLockIcon").className = "fa-solid fa-lock-open text-emerald-400";
+                    document.getElementById("clueLockBtnText").innerText = "💡 破案線索已解鎖（點擊收合/展開）";
+                    const area = document.getElementById("clueContentArea");
+                    area.classList.remove("hidden");
+                    renderMathIn(area);
+                    showToast("破案線索已解鎖！", "🔍");
+                }
+            );
+        }
+
+        /**
+         * 頁籤切換（家長錯題庫管理受密碼 19820217 保護）
+         */
+        function switchTab(tab) {
+            if (tab === 'bank') {
+                openPasswordModal(
+                    "家長錯題庫管理驗證",
+                    "進入錯題庫檢視分數、過關狀態與編輯錯題需輸入家長安全密碼：",
+                    () => activateTab('bank')
+                );
+                return;
+            }
+            activateTab(tab);
+        }
+
+        function activateTab(tab) {
+            const quizView = document.getElementById("quizView");
+            const bankView = document.getElementById("bankView");
+            const tabQuizBtn = document.getElementById("tabQuizBtn");
+            const tabBankBtn = document.getElementById("tabBankBtn");
+
+            if (tab === 'quiz') {
+                quizView.classList.remove("hidden");
+                bankView.classList.add("hidden");
+                tabQuizBtn.className = "px-4 py-2.5 font-bold border-b-2 border-conanGold text-conanGold flex items-center space-x-2 whitespace-nowrap";
+                tabBankBtn.className = "px-4 py-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center space-x-2 whitespace-nowrap";
+                renderQuizView();
+            } else {
+                quizView.classList.add("hidden");
+                bankView.classList.remove("hidden");
+                tabBankBtn.className = "px-4 py-2.5 font-bold border-b-2 border-conanGold text-conanGold flex items-center space-x-2 whitespace-nowrap";
+                tabQuizBtn.className = "px-4 py-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center space-x-2 whitespace-nowrap";
+                updateTimeAndStreakUI();
+                updateGitHubStatusUI();
+                renderBankCards();
             }
         }
 
